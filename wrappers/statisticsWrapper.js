@@ -68,224 +68,322 @@ function liberation(pointer) {
 // mean
 
 function mean(arr) {
-  if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
-  const pointer = allocateMemory(arr.length, arr);
+    if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
+    const pointer = allocateMemory(arr.length, arr);
+    
+    if(!pointer){
+        liberation(pointer);
+        throw new Error("Memory allocation failed");
+    }
 
-  const mean = statistics.mean(arr.length, pointer);
-
-  liberation(pointer);
-
-  return mean;
+    try{
+        const mean = statistics.mean(arr.length, pointer);
+        return mean;
+    } finally{
+        liberation(pointer);
+    }
 }
 
 // median
 
 function median(arr) {
-  if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
+    if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
 
-  const pointer = allocateMemory(arr.length, arr);
+    const pointer = allocateMemory(arr.length, arr);
 
-  const median = statistics.median(arr.length, pointer);
+    if(!pointer){
+        liberation(pointer);
+        throw new Error("Memory allocation failed");
+    }
 
-  liberation(pointer);
+    try{
+        const median = statistics.median(arr.length, pointer);
 
-  return median;
+        return median;
+    } finally{
+        liberation(pointer);
+    }
 }
 
 // variance
 
 function variance(arr, option) {
-  if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
+    if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
 
-  const pointer = allocateMemory(arr.length, arr);
+    const pointer = allocateMemory(arr.length, arr);
 
-  const variance = statistics.variance(arr.length, pointer, option);
+    if(!pointer){
+        liberation(pointer);
+        throw new Error("Memory allocation failed");
+        
+    }
 
-  liberation(pointer);
-
-  return variance;
+    try{
+        const variance = statistics.variance(arr.length, pointer, option);
+        
+        return variance;
+    } finally{
+        liberation(pointer);
+    }
 }
 
 // stddev
 
 function stddev(arr, option) {
-  if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
+    if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
 
-  const pointer = allocateMemory(arr.length, arr);
+    const pointer = allocateMemory(arr.length, arr);
 
-  const stddev = statistics.stddev(arr.length, pointer, option);
+    if(!pointer){
+        liberation(pointer);
+        throw new Error("Memory allocation failed");
+    }
 
-  liberation(pointer);
+    try{
+        const stddev = statistics.stddev(arr.length, pointer, option);
 
-  return stddev;
+        return stddev;
+    } finally{
+        liberation(pointer);
+    }
 }
 
 // mode
 
 function mode(arr) {
-  if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
+    if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
 
-  const pointer = allocateMemory(arr.length, arr);
+    const pointer = allocateMemory(arr.length, arr);
 
-  const mode = statistics.mode(arr.length, pointer);
+    if(!pointer){
+        liberation(pointer);
+        throw new Error("Memory allocation failed");
+    }
 
-  liberation(pointer);
-
-  return mode;
+    try{
+        const mode = statistics.mode(arr.length, pointer);
+      return mode;
+    } finally{
+        liberation(pointer);
+    }
 }
 
 // percentile
 
 function percentile(arr, value) {
-  if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
+    if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
 
-  const pointer = allocateMemory(arr.length, arr);
+    const pointer = allocateMemory(arr.length, arr);
 
-  const percentile = statistics.percentile(arr.length, pointer, value);
+    if(!pointer){
+        liberation(pointer);
+        throw new Error("Memory allocation failed");
+    }
 
-  liberation(pointer);
-
-  return percentile;
+    try{
+        const percentile = statistics.percentile(arr.length, pointer, value);
+        
+        return percentile;
+    } finally{
+        liberation(pointer);
+    }
 }
 
 // quartiles
 
 function quartiles(arr, Q) {
-  if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
+    if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
 
-  const pointer = allocateMemory(arr.length, arr);
+    const pointer = allocateMemory(arr.length, arr);
 
-  const quartiles = statistics.quartiles(arr.length, pointer, Q);
+    if(!pointer){
+        liberation(pointer);
+        throw new Error("Memory allocation failed");
+    }
 
-  liberation(pointer);
-
-  return quartiles;
+    try{
+        const quartiles = statistics.quartiles(arr.length, pointer, Q);
+        
+        return quartiles;
+    } finally{
+        liberation(pointer);
+    }
 }
 
 // iqr
 
 function iqr(arr) {
-  if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
+    if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
 
-  const pointer = allocateMemory(arr.length, arr);
+    const pointer = allocateMemory(arr.length, arr);
 
-  const iqr = statistics.iqr(arr.length, pointer);
+    if(!pointer){
+        liberation(pointer);
+        throw new Error("Memory allocation failed");
+    }
 
-  liberation(pointer);
+    try{
+        const iqr = statistics.iqr(arr.length, pointer);
 
-  return iqr;
+        return iqr;
+    } finally{
+        liberation(pointer);
+    }
 }
 
 // skewness
 
 function skewness(arr, option) {
-  if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
+    if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
 
-  const pointer = allocateMemory(arr.length, arr);
+    const pointer = allocateMemory(arr.length, arr);
 
-  const skewness = statistics.skewness(arr.length, pointer, option);
-
-  liberation(pointer);
-
-  return skewness;
+    if(!pointer){
+        liberation(pointer);
+        throw new Error("Memory allocation failed");
+    }
+    
+    try{
+        const skewness = statistics.skewness(arr.length, pointer, option);
+        return skewness;
+    } finally{
+        liberation(pointer);
+    }
 }
 
 // kurtosis
 
 function kurtosis(arr, s) {
-  if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
+    if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
 
-  const pointer = allocateMemory(arr.length, arr);
+    const pointer = allocateMemory(arr.length, arr);
 
-  const kurtosis = statistics.skewness(arr.length, pointer, s);
+    if(!pointer){
+        liberation(pointer);
+        throw new Error("Memory allocation failed");
+    }
 
-  liberation(pointer);
-
-  return kurtosis;
+    try{
+        const kurtosis = statistics.skewness(arr.length, pointer, s);
+        return kurtosis;
+    } finally{
+        liberation(pointer);
+    }
 }
 
 // covariance
 
 function covariance(arr_x, arr_y, option) {
-  if(!Array.isArray(arr_x) || !Array.isArray(arr_y) || arr_x.length !== arr_y.length ) return NaN;
+    if(!Array.isArray(arr_x) || !Array.isArray(arr_y) || arr_x.length !== arr_y.length ) return NaN;
 
-  const pointer_x = allocateMemory(arr_x.length, arr_x);
-  const pointer_y = allocateMemory(arr_y.length, arr_y);
+    const pointer_x = allocateMemory(arr_x.length, arr_x);
+    const pointer_y = allocateMemory(arr_y.length, arr_y);
 
-  const covariance = statistics.covariance(
-    arr_x.length,
-    pointer_x,
-    pointer_y,
-    option,
-  );
-
-  liberation(pointer_x);
-  liberation(pointer_y);
-
-  return covariance;
+    if(!pointer_x || !pointer_y){
+        liberation(pointer_x);
+        liberation(pointer_y);
+        throw new Error("Memory allocation failed");
+    }
+    try{
+        const covariance = statistics.covariance(
+            arr_x.length,
+            pointer_x,
+            pointer_y,
+            option,
+        );
+        
+        return covariance;
+    } finally{
+        liberation(pointer_x);
+        liberation(pointer_y);
+    }
 }
 
 // normalize
 
 function normalize(arr) {
-  if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
+    if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
 
-  const inputPointer = allocateMemory(arr.length, arr);
-  const outputPointer = allocateMemory(arr.length, arr);
+    const inputPointer = allocateMemory(arr.length, arr);
+    const outputPointer = allocateMemory(arr.length, arr);
 
-  statistics.normalize(arr.length, inputPointer, outputPointer);
-  const normalize = Array.from(
-    Module.HEAPF64.subarray(
-      outputPointer / 8,
-      outputPointer / 8 + arr.length,
-    ),
-  );
+    if(!inputPointer || !outputPointer){
+        liberation(inputPointer);
+        liberation(outputPointer);
+    }
 
-  liberation(inputPointer);
-  liberation(outputPointer);
+    try{
+        statistics.normalize(arr.length, inputPointer, outputPointer);
 
-  return normalize;
+        const normalize = Array.from(
+            Module.HEAPF64.subarray(
+            outputPointer / 8,
+            outputPointer / 8 + arr.length,
+            ),
+        );
+
+        return normalize;
+    } finally{
+        liberation(inputPointer);
+        liberation(outputPointer);
+    }
 }
 
 // correlation
 
 function correlation(arr_x, arr_y, option) {
-  if(!Array.isArray(arr_x) || !Array.isArray(arr_y) || arr_x.length !== arr_y.length ) return NaN;
+    if(!Array.isArray(arr_x) || !Array.isArray(arr_y) || arr_x.length !== arr_y.length ) return NaN;
 
-  const pointer_x = allocateMemory(arr_x.length, arr_x);
-  const pointer_y = allocateMemory(arr_y.length, arr_y);
+    const pointer_x = allocateMemory(arr_x.length, arr_x);
+    const pointer_y = allocateMemory(arr_y.length, arr_y);
 
-  const correlation = statistics.correlation(
-    arr_x.length,
-    pointer_x,
-    pointer_y,
-    option,
-  );
+    if(!pointer_x || !pointer_y){
+        liberation(pointer_x);
+        liberation(pointer_y);
+        throw new Error("Memory allocation failed");
+    }
 
-  liberation(pointer_x);
-  liberation(pointer_y);
-
-  return correlation;
+    try{
+        const correlation = statistics.correlation(
+            arr_x.length,
+            pointer_x,
+            pointer_y,
+            option,
+        );
+    
+        return correlation;
+    } finally{
+        liberation(pointer_x);
+        liberation(pointer_y);
+    }
 }
 
 // zscore
 
 function zscore(arr) {
-  if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
+    if(!Array.isArray(arr) || arr.length === 0 ) return NaN;
 
-  const inputPointer = allocateMemory(arr.length, arr);
-  const outputPointer = allocateMemory(arr.length, arr);
+    const inputPointer = allocateMemory(arr.length, arr);
+    const outputPointer = allocateMemory(arr.length, arr);
 
-  statistics.zscore(arr.length, inputPointer, outputPointer);
-  const zscore = Array.from(
-    Module.HEAPF64.subarray(
-      outputPointer / 8,
-      outputPointer / 8 + arr.length,
-    ),
-  );
+    if(!inputPointer || !outputPointer){
+        liberation(inputPointer);
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-  liberation(inputPointer);
-  liberation(outputPointer);
-
-  return zscore;
+    try{
+        statistics.zscore(arr.length, inputPointer, outputPointer);
+        const zscore = Array.from(
+            Module.HEAPF64.subarray(
+            outputPointer / 8,
+            outputPointer / 8 + arr.length,
+            ),
+        );
+        
+        return zscore;
+    } finally{
+        liberation(inputPointer);
+        liberation(outputPointer);
+    }
 }
