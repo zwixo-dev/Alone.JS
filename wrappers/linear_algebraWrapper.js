@@ -171,20 +171,29 @@ function lerp_vector(vectorA, vectorB, t) {
     const pointerB = allocateMemory(vectorB.length, vectorB);
     const outputPointer = Module._malloc(vectorA.length * 8);
 
-    linear_algebra.lerp_vector(vectorA.length, pointerA, pointerB, t, outputPointer);
-    //  lerp_vector result
-    const lerp_vector = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vectorA.length
-        )
-    );
+    if(!pointerA || !pointerB || !outputPointer){
+        liberation(pointerA);
+        liberation(pointerB);
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(pointerA);
-    liberation(pointerB);
-    liberation(outputPointer);
+    try{
+        linear_algebra.lerp_vector(vectorA.length, pointerA, pointerB, t, outputPointer);
+        //  lerp_vector result
+        const lerp_vector = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vectorA.length
+            )
+        );
 
-    return lerp_vector;
+        return lerp_vector;
+    } finally{
+        liberation(pointerA);
+        liberation(pointerB);
+        liberation(outputPointer);
+    }
 }
 
 // lerp_points_2d
@@ -195,20 +204,29 @@ function lerp_points_2d(vectorA, vectorB, t) {
     const pointerB = allocateMemory(vectorB.length, vectorB);
     const outputPointer = Module._malloc(vectorA.length * 8);
 
-    linear_algebra.lerp_points_2d(pointerA, pointerB, t, outputPointer);
+    if(!pointerA || !pointerB || !outputPointer){
+        liberation(pointerA);
+        liberation(pointerB);
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const lerp_points_2d = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vectorA.length
-        )
-    );
+    try{
+        linear_algebra.lerp_points_2d(pointerA, pointerB, t, outputPointer);
 
-    liberation(pointerA);
-    liberation(pointerB);
-    liberation(outputPointer);
-
-    return lerp_points_2d;
+        const lerp_points_2d = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vectorA.length
+            )
+        );
+    
+        return lerp_points_2d;
+    } finally{
+        liberation(pointerA);
+        liberation(pointerB);
+        liberation(outputPointer);
+    }    
 }
 
 // lerp_points_3d
@@ -219,21 +237,28 @@ function lerp_points_3d(vectorA, vectorB, t){
     const pointerB = allocateMemory(vectorB.length, vectorB);
     const outputPointer = Module._malloc(vectorA.length * 8);
 
-    linear_algebra.lerp_points_3d(pointerA, pointerB, t, outputPointer);
+    if(!pointerA || !pointerB || !outputPointer){
+        liberation(pointerA);
+        liberation(pointerB);
+        throw new Error("Memory allocation failed");
+    }
 
-    const lerp_points_3d = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vectorA.length
-        )
-    ); 
+    try{
+        linear_algebra.lerp_points_3d(pointerA, pointerB, t, outputPointer);
 
+        const lerp_points_3d = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vectorA.length
+            )
+        );
 
-    liberation(pointerA);
-    liberation(pointerB);
-    liberation(outputPointer);
-
-    return lerp_points_3d;
+        return lerp_points_3d;
+    } finally{
+        liberation(pointerA);
+        liberation(pointerB);
+        liberation(outputPointer);
+    }
 }
 
 // rotate_point_2d
@@ -241,514 +266,674 @@ function rotate_point_2d(x_pos, y_pos, angle){
     const positions = [x_pos, y_pos];
     const outputPointer =  Module._malloc(positions.length * 8);
 
-    linear_algebra.rotate_point_2d(positions[0], positions[1], angle, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const rotate_point_2d = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length
-        )
-    );
+    try{
+        linear_algebra.rotate_point_2d(positions[0], positions[1], angle, outputPointer);
 
-    liberation(outputPointer);
-    return rotate_point_2d;
+        const rotate_point_2d = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length
+            )
+        );
+    
+        return rotate_point_2d;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // scale_point_2d
 function scale_point_2d(x, y, scale_x, scale_y){
     const positions = [x, y];
-
     const outputPointer = Module._malloc(positions.length * 8);
 
-    linear_algebra.scale_point_2d(positions[0], positions[1], scale_x, scale_y, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
+
+    try{
+        linear_algebra.scale_point_2d(positions[0], positions[1], scale_x, scale_y, outputPointer);
     
-    const scale_point_2d = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length  
-        )
-    );
+        const scale_point_2d = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length  
+            )
+        );
 
-    liberation(outputPointer);
-
-    return scale_point_2d;
+        return scale_point_2d;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // translate_point_2d
 function translate_point_2d(x, y, tx, ty){
     const positions = [x, y];
-
     const outputPointer = Module._malloc(positions.length * 8);
-    
-    linear_algebra.translate_point_2d(positions[0], positions[1], tx, ty, outputPointer);
 
-    const translate_point_2d = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length
-        )
-    );
+    if(!outputPointer){
+        liberatio(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(translate_point_2d);
-    
-    return translate_point_2d;
+    try{
+        linear_algebra.translate_point_2d(positions[0], positions[1], tx, ty, outputPointer);
+
+        const translate_point_2d = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length
+            )
+        );
+
+        return translate_point_2d;
+    } finally{
+        liberation(translate_point_2d);
+    }
 }
 
 // shear_point_2d
 function shear_point_2d(x, y, shear_x, shear_y){
     const positions = [x, y];
-
     const outputPointer = Module._malloc(positions.length * 8);
 
-    linear_algebra.shear_point_2d(positions[0], positions[1], shear_x, shear_y, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const shear_point_2d = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length
-        )
-    );
+    try{
+        linear_algebra.shear_point_2d(positions[0], positions[1], shear_x, shear_y, outputPointer);
 
-    liberation(outputPointer);
-
-    return shear_point_2d;
+        const shear_point_2d = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length
+            )
+        );
+    
+        return shear_point_2d;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // reflect_point_2d
 function reflect_point_2d(x, y, axis_x, axis_y){
     const positions = [x, y];
-
     const outputPointer = Module._malloc(positions.length * 8);
 
-    linear_algebra.reflect_point_2d(positions[0], positions[1], axis_x, axis_y, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const reflect_point_2d = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length
-        )
-    );
+    try{
+        linear_algebra.reflect_point_2d(positions[0], positions[1], axis_x, axis_y, outputPointer);
 
-    liberation(outputPointer);
-
-    return reflect_point_2d;
+        const reflect_point_2d = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length
+            )
+        );
+        
+        return reflect_point_2d;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // transform_point_2d
 function transform_point_2d(x, y, tx, ty, rotation, scale_x, scale_y){
     const positions = [x, y];
-
     const outputPointer = Module._malloc(positions.length * 8);
 
-    linear_algebra.transform_point_2d(positions[0], positions[1], tx, ty, rotation, scale_x, scale_y, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
+    try{
+        linear_algebra.transform_point_2d(positions[0], positions[1], tx, ty, rotation, scale_x, scale_y, outputPointer);
 
-    const transform_point_2d = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length
-        )
-    );
+        const transform_point_2d = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length
+            )
+        );
 
-    liberation(outputPointer);
-
-    return transform_point_2d;
+        return transform_point_2d;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // rotate_around_point_2d
 function rotate_around_point_2d(x, y, center_x, center_y, angle){
     const positions = [x, y];
-
     const outputPointer = Module._malloc(positions.length * 8);
 
-    linear_algebra.rotate_around_point_2d(positions[0], positions[1],center_x, center_y, angle, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const rotate_around_point_2d = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length
-        )
-    );
+    try{
+        linear_algebra.rotate_around_point_2d(positions[0], positions[1],center_x, center_y, angle, outputPointer);
 
-    liberation(outputPointer);
-
-    return rotate_around_point_2d;
+        const rotate_around_point_2d = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length
+            )
+        );
+    
+        return rotate_around_point_2d;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // rotate_vector_2d
 function rotate_vector_2d(x, y, angle){
     const positions = [x, y];
-
     const outputPointer = Module._malloc(positions.length * 8);
 
-    linear_algebra.rotate_vector_2d(positions[0], positions[1], angle, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const rotate_vector_2d = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length
-        )
-    );
+    try{
+        linear_algebra.rotate_vector_2d(positions[0], positions[1], angle, outputPointer);
 
-    liberation(outputPointer);
+        const rotate_vector_2d = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length
+            )
+        );
 
-    return rotate_vector_2d;
+        return rotate_vector_2d;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // rotate_point_3d_x
 function rotate_point_3d_x(x, y, z, angle){
     const positions = [x, y,  z];
-
     const outputPointer = Module._malloc(positions.length * 8);
 
-    linear_algebra.rotate_point_3d_x(positions[0], positions[1], positions[2], angle, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const rotate_point_3d_x = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length
-        )
-    );
+    try{
+        linear_algebra.rotate_point_3d_x(positions[0], positions[1], positions[2], angle, outputPointer);
+        const rotate_point_3d_x = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length
+            )
+        );
 
-    liberation(outputPointer);
-    
-    return rotate_point_3d_x;
+        return rotate_point_3d_x;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // rotate_point_3d_y
 function rotate_point_3d_y(x, y, z, angle){
     const positions = [x, y, z];
-
     const outputPointer = Module._malloc(positions.length * 8);
 
-    linear_algebra.rotate_point_3d_y(positions[0], positions[1], positions[2], angle, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const rotate_point_3d_y = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length      
-        )
-    );
+    try{
+        linear_algebra.rotate_point_3d_y(positions[0], positions[1], positions[2], angle, outputPointer);
 
-    liberation(outputPointer);
+        const rotate_point_3d_y = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length      
+            )
+        );
 
-    return rotate_point_3d_y
+        return rotate_point_3d_y
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // rotate_point_3d_z
 function rotate_point_3d_z(x, y, z, angle){
     const positions = [x, y, z];
-
     const outputPointer = Module._malloc(positions.length * 8);
 
-    linear_algebra.rotate_point_3d_z(positions[0], positions[1], positions[2], angle, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const rotate_point_3d_z = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length      
-        )
-    );
+    try{
+        linear_algebra.rotate_point_3d_z(positions[0], positions[1], positions[2], angle, outputPointer);
 
-    liberation(outputPointer);
-
+        const rotate_point_3d_z = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length      
+            )
+        );
     return rotate_point_3d_z;
+    } finally{
+        liberation(outputPointer);
+    }
+
 }
 
 // rotate_point_3d
 function rotate_point_3d(x, y, z, angle_x, angle_y, angle_z){
     const positions = [x, y, z];
-
     const outputPointer = Module._malloc(positions.length * 8);
 
-    linear_algebra.rotate_point_3d(positions[0], positions[1], positions[2], angle_x, angle_y, angle_z, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const rotate_point_3d = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length      
-        )
-    );
+    try{
+        linear_algebra.rotate_point_3d(positions[0], positions[1], positions[2], angle_x, angle_y, angle_z, outputPointer);
 
-    liberation(outputPointer);
+        const rotate_point_3d = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length      
+            )
+        );
 
-    return rotate_point_3d;
+        return rotate_point_3d;
+    } finally{
+        liberation(outputPointer);
+    }
+
 }
 
 // scale_point_3d
 function scale_point_3d(x, y, z, scale_x, scale_y, scale_z){
     const positions = [x, y, z];
-    
     const outputPointer = Module._malloc(positions.length * 8);
 
-    linear_algebra.scale_point_3d(positions[0], positions[1], positions[2], scale_x, scale_y, scale_z, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const scale_point_3d = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length      
-        )
-    );
+    try{
+        linear_algebra.scale_point_3d(positions[0], positions[1], positions[2], scale_x, scale_y, scale_z, outputPointer);
 
-    liberation(outputPointer);
-
-    return scale_point_3d;
+        const scale_point_3d = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length      
+            )
+        );
+        
+        return scale_point_3d;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // translate_point_3d
 function translate_point_3d(x, y, z, tx, ty, tz){
     const positions = [x, y, z];
-
     const outputPointer = Module._malloc(positions.length * 8);
 
-    linear_algebra.translate_point_3d(positions[0], positions[1], positions[2], tx, ty, tz, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const translate_point_3d = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length      
-        )
-    );
+    try{
+        linear_algebra.translate_point_3d(positions[0], positions[1], positions[2], tx, ty, tz, outputPointer);
 
-    liberation(outputPointer);
+        const translate_point_3d = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length      
+            )
+        );
 
-    return translate_point_3d;
+        return translate_point_3d;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // reflect_point_3d
 function reflect_point_3d(x, y, z, nx, ny, nz){
     const positions = [x, y, z];
-
     const outputPointer = Module._malloc(positions.length * 8);
 
-    linear_algebra.reflect_point_3d(positions[0], positions[1], positions[2], nx, ny, nz, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const reflect_point_3d = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length      
-        )
-    );
+    try{
+        linear_algebra.reflect_point_3d(positions[0], positions[1], positions[2], nx, ny, nz, outputPointer);
 
-    liberation(outputPointer);
+        const reflect_point_3d = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length      
+            )
+        );
 
-    return reflect_point_3d;
+        return reflect_point_3d;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // rotate_around_point_3d
 function rotate_around_point_3d(x, y, z, cx, cy, cz, angle_x, angle_y, angle_z){
     const positions = [x, y, z];
-    
     const outputPointer = Module._malloc(positions.length * 8);
 
-    linear_algebra.rotate_around_point_3d(positions[0], positions[1], positions[2], cx, cy, cz, angle_x, angle_y, angle_z, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const rotate_around_point_3d = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length      
-        )
-    );
+    try{
+        linear_algebra.rotate_around_point_3d(positions[0], positions[1], positions[2], cx, cy, cz, angle_x, angle_y, angle_z, outputPointer);
 
-    liberation(outputPointer);
-
-    return rotate_around_point_3d;
+        const rotate_around_point_3d = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length      
+            )
+        );
+        
+        return rotate_around_point_3d;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // transform_point_3d
 function transform_point_3d(x, y, z, tx, ty, tz, rx, ry, rz, sx, sy, sz){
     const positions = [x, y, z];
-
     const outputPointer = Module._malloc(positions.length * 8);
 
-    linear_algebra.transform_point_3d(positions[0], positions[1], positions[2], tx, ty, tz, rx, ry, rz, sx, sy, sz, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const transform_point_3d = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length      
-        )
-    );
+    try{
+        linear_algebra.transform_point_3d(positions[0], positions[1], positions[2], tx, ty, tz, rx, ry, rz, sx, sy, sz, outputPointer);
 
-    liberation(outputPointer);
-
-    return transform_point_3d;
+        const transform_point_3d = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length      
+            )
+        );
+        
+        return transform_point_3d;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // cartesian_to_polar
 function cartesian_to_polar(x, y){
     const positions = [x, y];
-
     const outputPointer = Module._malloc(positions.length * 8);
-    
-    linear_algebra.cartesian_to_polar(positions[0], positions[1], outputPointer);
 
-    const cartesian_to_polar = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length      
-        )
-    );
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(outputPointer);
+    try{
+        linear_algebra.cartesian_to_polar(positions[0], positions[1], outputPointer);
 
-    return cartesian_to_polar;
+        const cartesian_to_polar = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length      
+            )
+        );
+
+        return cartesian_to_polar;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // polar_to_cartesian
-function polar_to_cartesian(radius, angle){
-    
+function polar_to_cartesian(radius, angle){    
     const outputPointer = Module._malloc([radius, angle].length * 8); 
 
-    linear_algebra.polar_to_cartesian(radius, angle, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const polar_to_cartesian = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + [radius, angle].length      
-        )
-    );
+    try{
+        linear_algebra.polar_to_cartesian(radius, angle, outputPointer);
 
-    liberation(outputPointer);
+        const polar_to_cartesian = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + [radius, angle].length      
+            )
+        );
 
     return polar_to_cartesian;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // cartesian_to_spherical
 function cartesian_to_spherical(x, y, z){
     const positions = [x, y, z];
-
     const outputPointer = Module._malloc(positions.length * 8); 
 
-    linear_algebra.cartesian_to_spherical(positions[0], positions[1], positions[2], outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const cartesian_to_spherical = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length      
-        )
-    );
+    try{
+        linear_algebra.cartesian_to_spherical(positions[0], positions[1], positions[2], outputPointer);
 
-    liberation(outputPointer);
+        const cartesian_to_spherical = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length      
+            )
+        );
 
-    return cartesian_to_spherical;
+        return cartesian_to_spherical;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // spherical_to_cartesian
 function spherical_to_cartesian(radius, theta, phi){
-
     const outputPointer = Module._malloc([radius, theta, phi].length * 8); 
 
-    linear_algebra.spherical_to_cartesian(radius, theta, phi, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const spherical_to_cartesian = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + [radius, theta, phi].length      
-        )
-    );
+    try{
+        linear_algebra.spherical_to_cartesian(radius, theta, phi, outputPointer);
 
-    liberation(outputPointer);
+        const spherical_to_cartesian = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + [radius, theta, phi].length      
+            )
+        );
 
-    return spherical_to_cartesian;
+        return spherical_to_cartesian;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // cartesian_to_cylindrical
 function cartesian_to_cylindrical(x, y, z){
     const positions = [x, y, z];
-
     const outputPointer = Module._malloc(positions.length * 8); 
 
-    linear_algebra.cartesian_to_cylindrical(positions[0], positions[1], positions[2], outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const cartesian_to_cylindrical = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length      
-        )
-    );
+    try{
+        linear_algebra.cartesian_to_cylindrical(positions[0], positions[1], positions[2], outputPointer);
 
-    liberation(outputPointer);
-
-    return cartesian_to_cylindrical;
+        const cartesian_to_cylindrical = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length      
+            )
+        );
+        
+        return cartesian_to_cylindrical;
+    } finally{
+        liberation(outputPointer);
+    }    
 }
 
 // cylindrical_to_cartesian
 function cylindrical_to_cartesian(radius, angle, height){
-
     const outputPointer = Module._malloc([radius, angle, height].length * 8);
 
-    linear_algebra.cylindrical_to_cartesian(radius, angle, height, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const cylindrical_to_cartesian = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + [radius, angle, height].length      
-        )
-    );
+    try{
+        linear_algebra.cylindrical_to_cartesian(radius, angle, height, outputPointer);
 
-    liberation(outputPointer);
-
-    return cylindrical_to_cartesian;
+        const cylindrical_to_cartesian = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + [radius, angle, height].length      
+            )
+        );
+        
+        return cylindrical_to_cartesian;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // world_to_screen_2d
 function world_to_screen_2d(x, y, camera_x, camera_y, zoom, screen_width, screen_height){
-
     const screen_x_pointer = Module._malloc(8);
     const screen_y_pointer = Module._malloc(8);
 
-    linear_algebra.world_to_screen_2d(x, y, camera_x, camera_y, zoom, screen_width, screen_height, screen_x_pointer, screen_y_pointer);
+    if(!screen_x_pointer || !screen_y_pointer){
+        liberation(screen_x_pointer);
+        liberation(screen_y_pointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const world_to_screen_2d = [
-        Module.HEAPF64[screen_x_pointer / 8],
-        Module.HEAPF64[screen_y_pointer / 8]
-    ];
+    try{
+        linear_algebra.world_to_screen_2d(x, y, camera_x, camera_y, zoom, screen_width, screen_height, screen_x_pointer, screen_y_pointer);
 
-    liberation(screen_x_pointer);
-    liberation(screen_y_pointer);
-
-    return world_to_screen_2d;
+        const world_to_screen_2d = [
+            Module.HEAPF64[screen_x_pointer / 8],
+            Module.HEAPF64[screen_y_pointer / 8]
+        ];
+    
+        return world_to_screen_2d;
+    } finally{
+        liberation(screen_x_pointer);
+        liberation(screen_y_pointer);
+    }
 }
 
 // screen_to_world_2d
 function screen_to_world_2d(screen_x, screen_y, camera_x, camera_y, zoom, screen_width, screen_height){
-
     const world_x_pointer = Module._malloc(8);
     const world_y_pointer = Module._malloc(8);
 
-    linear_algebra.screen_to_world_2d(screen_x, screen_y, camera_x, camera_y, zoom, screen_width, screen_height, world_x_pointer, world_y_pointer);
+    if(!world_x_pointer || !world_y_pointer){
+        liberation(world_x_pointer);
+        liberation(world_y_pointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const screen_to_world_2d = [
-        Module.HEAPF64[world_x_pointer / 8],
-        Module.HEAPF64[world_y_pointer / 8]
-    ];
+    try{
+        linear_algebra.screen_to_world_2d(screen_x, screen_y, camera_x, camera_y, zoom, screen_width, screen_height, world_x_pointer, world_y_pointer);
 
-    liberation(world_x_pointer);
-    liberation(world_y_pointer);
- 
-    return screen_to_world_2d;
+        const screen_to_world_2d = [
+            Module.HEAPF64[world_x_pointer / 8],
+            Module.HEAPF64[world_y_pointer / 8]
+        ];
+        return screen_to_world_2d;
+    } finally{
+        liberation(world_x_pointer);
+        liberation(world_y_pointer);
+    } 
 }
 
 // world_to_ndc
 function world_to_ndc(x, y, z, viewport_width, viewport_height, near_plane, far_plane){
-
     const NDC_x_pointer = Module._malloc(8);
     const NDC_y_pointer = Module._malloc(8);
     const NDC_z_pointer = Module._malloc(8);
 
-    linear_algebra.world_to_ndc(x, y, z, viewport_width, viewport_height, near_plane, far_plane, NDC_x_pointer, NDC_y_pointer, NDC_z_pointer); 
+    if(!NDC_x_pointer || !NDC_y_pointer || !NDC_z_pointer){
+        liberation(NDC_x_pointer);
+        liberation(NDC_y_pointer);
+        liberation(NDC_z_pointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const world_to_ndc = [
-        Module.HEAPF64[NDC_x_pointer / 8],
-        Module.HEAPF64[NDC_y_pointer / 8],
-        Module.HEAPF64[NDC_z_pointer / 8],
-    ];
+    try{
+        linear_algebra.world_to_ndc(x, y, z, viewport_width, viewport_height, near_plane, far_plane, NDC_x_pointer, NDC_y_pointer, NDC_z_pointer); 
 
-    liberation(NDC_x_pointer);
-    liberation(NDC_y_pointer);
-    liberation(NDC_z_pointer);
-
-    return world_to_ndc;
+        const world_to_ndc = [
+            Module.HEAPF64[NDC_x_pointer / 8],
+            Module.HEAPF64[NDC_y_pointer / 8],
+            Module.HEAPF64[NDC_z_pointer / 8],
+        ];
+    
+        return world_to_ndc;
+    } finally{
+        liberation(NDC_x_pointer);
+        liberation(NDC_y_pointer);
+        liberation(NDC_z_pointer);
+    }
 }
 
 // ndc_to_screen
@@ -756,116 +941,158 @@ function ndc_to_screen(x, y, screen_width, screen_height){
     const screen_x = Module._malloc(8); 
     const screen_y = Module._malloc(8); 
 
-    linear_algebra.ndc_to_screen(x, y, screen_width, screen_height, screen_x, screen_y);
+    if(!screen_x || !screen_y){
+        liberation(screen_x);
+        liberation(screen_y);
+        throw new Error("Memory allocation failed");
+    }
 
-    const ndc_to_screen = [
-        Module.HEAPF64[screen_x / 8],
-        Module.HEAPF64[screen_y / 8]
-    ];
+    try{
+        linear_algebra.ndc_to_screen(x, y, screen_width, screen_height, screen_x, screen_y);
 
-    liberation(screen_x);
-    liberation(screen_y);
-
+        const ndc_to_screen = [
+            Module.HEAPF64[screen_x / 8],
+            Module.HEAPF64[screen_y / 8]
+        ];
+        
     return ndc_to_screen;
+    } finally{
+        liberation(screen_x);
+        liberation(screen_y);
+    }
 }
 
 // screen_to_ndc
 function screen_to_ndc(x, y, screen_width, screen_height){
-
     const ndc_x_pointer = Module._malloc(8);
     const ndc_y_pointer = Module._malloc(8);
 
-    linear_algebra.screen_to_ndc(x, y, screen_width, screen_height, ndc_x_pointer, ndc_y_pointer);
+    if(!ndc_x_pointer || !ndc_y_pointer){
+        liberation(ndc_x_pointer);
+        liberation(ndc_y_pointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const screen_to_ndc = [
-        Module.HEAPF64[ndc_x_pointer / 8],
-        Module.HEAPF64[ndc_y_pointer / 8]
-    ];
+    try{
+        linear_algebra.screen_to_ndc(x, y, screen_width, screen_height, ndc_x_pointer, ndc_y_pointer);
 
-    liberation(ndc_x_pointer);
-    liberation(ndc_y_pointer);
+        const screen_to_ndc = [
+            Module.HEAPF64[ndc_x_pointer / 8],
+            Module.HEAPF64[ndc_y_pointer / 8]
+        ];
 
-    return screen_to_ndc;
-
+        return screen_to_ndc;
+    } finally{
+        liberation(ndc_x_pointer);
+        liberation(ndc_y_pointer);
+    }
 }
 
 // perspective_project
 function perspective_project(x, y, z, focal_length){
-
     const projected_x_pointer = Module._malloc(8);
     const projected_y_pointer = Module._malloc(8);
 
-    linear_algebra.perspective_project(x, y, z, focal_length, projected_x_pointer, projected_y_pointer);
+    if(!projected_x_pointer || !projected_y_pointer){
+        liberation(projected_x_pointer);
+        liberation(projected_y_pointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const perspective_project = [
-        Module.HEAPF64[projected_x_pointer / 8],
-        Module.HEAPF64[projected_y_pointer / 8],
-    ];
+    try{
+        linear_algebra.perspective_project(x, y, z, focal_length, projected_x_pointer, projected_y_pointer);
 
-    liberation(projected_x_pointer);
-    liberation(projected_y_pointer);
-
-    return perspective_project;
+        const perspective_project = [
+            Module.HEAPF64[projected_x_pointer / 8],
+            Module.HEAPF64[projected_y_pointer / 8],
+        ];
+        
+        return perspective_project;
+    } finally{
+        liberation(projected_x_pointer);
+        liberation(projected_y_pointer);
+    }
 }
 
 // perspective_divide
 function perspective_divide(x, y, z){
-
     const projected_x_pointer = Module._malloc(8);
     const projected_y_pointer = Module._malloc(8);
     
-    linear_algebra.perspective_divide(x, y, z, projected_x_pointer, projected_y_pointer);
+    if(!projected_x_pointer || !projected_y_pointer){
+        liberation(projected_x_pointer);
+        liberation(projected_y_pointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const perspective_divide = [
-        Module.HEAPF64[projected_x_pointer / 8],
-        Module.HEAPF64[projected_y_pointer / 8]
-    ];
-    
-    liberation(projected_x_pointer);
-    liberation(projected_y_pointer);
+    try{
+        linear_algebra.perspective_divide(x, y, z, projected_x_pointer, projected_y_pointer);
 
-    return perspective_divide;
+        const perspective_divide = [
+            Module.HEAPF64[projected_x_pointer / 8],
+            Module.HEAPF64[projected_y_pointer / 8]
+        ];
+        
+        return perspective_divide;
+    } finally{
+        liberation(projected_x_pointer);
+        liberation(projected_y_pointer);
+    }
 }
 
 // orthographic_project
 function orthographic_project(x, y, z, left, right, bottom, top, near_plane, far_plane){
     const positions = [x, y, z];
-
     const outputPointer = Module._malloc(positions.length * 8);
     
-    linear_algebra.orthographic_project(positions[0], positions[1], positions[2], left, right, bottom, top, near_plane, far_plane, outputPointer);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const orthographic_project = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + positions.length      
-        )
-    );
+    try{
+        linear_algebra.orthographic_project(positions[0], positions[1], positions[2], left, right, bottom, top, near_plane, far_plane, outputPointer);
 
-    liberation(outputPointer);
-
-    return orthographic_project;
+        const orthographic_project = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + positions.length      
+            )
+        );
+    
+        return orthographic_project;
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // perspective_project_screen
 function perspective_project_screen(x, y, z, fov, aspect_ratio, near_plane, far_plane, screen_width, screen_height){
-
     const screen_x_pointer = Module._malloc(8);
-    const screen_y_pointyer = Module._malloc(8);
-    const screen_z_pointyer = Module._malloc(8);
+    const screen_y_pointer = Module._malloc(8);
+    const screen_z_pointer = Module._malloc(8);
 
-    linear_algebra.perspective_project_screen(x, y, z, fov, aspect_ratio, near_plane, far_plane, screen_width, screen_height, screen_x_pointer, screen_y_pointyer, screen_z_pointyer);
+    if(!screen_x_pointer || !screen_y_pointer || !screen_z_pointer){
+        liberation(screen_x_pointer);
+        liberation(screen_y_pointer);
+        liberation(screen_z_pointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const perspective_project_screen = [
-        Module.HEAPF64[screen_x_pointer / 8],
-        Module.HEAPF64[screen_y_pointyer / 8],
-        Module.HEAPF64[screen_z_pointyer / 8]
-    ];
+    try{
+        linear_algebra.perspective_project_screen(x, y, z, fov, aspect_ratio, near_plane, far_plane, screen_width, screen_height, screen_x_pointer, screen_y_pointer, screen_z_pointer);
 
-    liberation(screen_x_pointer);
-    liberation(screen_y_pointyer);
-    liberation(screen_z_pointyer);
-    
-    return perspective_project_screen;
+        const perspective_project_screen = [
+            Module.HEAPF64[screen_x_pointer / 8],
+            Module.HEAPF64[screen_y_pointer / 8],
+            Module.HEAPF64[screen_z_pointer / 8]
+        ];
+
+        return perspective_project_screen;
+    } finally{        
+        liberation(screen_x_pointer);
+        liberation(screen_y_pointer);
+        liberation(screen_z_pointer);
+    }
 }
 
