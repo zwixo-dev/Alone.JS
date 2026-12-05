@@ -1,4 +1,6 @@
-const Module = require("../wasm/vectors.js");
+if (typeof Module === "undefined") {
+    global.Module = require("../wasm/vectors.js");
+}
 
 let vectors;
 
@@ -104,11 +106,17 @@ function vector_magnitude(vector){
     
     const pointer = allocateMemory(vector.length, vector);
 
-    const vector_magnitude = vectors.vector_magnitude(vector.length, pointer);
+    if(!pointer){
+        liberation(pointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(pointer);
-
-    return vector_magnitude;
+    try{
+        const vector_magnitude = vectors.vector_magnitude(vector.length, pointer);
+        return vector_magnitude;
+    }finally{
+        liberation(pointer);
+    }
 }
 
 // vector_normalize
@@ -118,19 +126,27 @@ function vector_normalize(vector) {
     const inputPointer = allocateMemory(vector.length, vector);
     const outputPointer = Module._malloc(vector.length * 8);
 
-    vectors.vector_normalize(vector.length, inputPointer, outputPointer);
+    if(!inputPointer || !outputPointer){
+        liberation(inputPointer);
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }   
 
-    const vector_normalize = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vector.length
-        )
-    );
+    try{
+        vectors.vector_normalize(vector.length, inputPointer, outputPointer);
 
-    liberation(inputPointer);
-    liberation(outputPointer);
+        const vector_normalize = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vector.length
+            )
+        );
 
-    return vector_normalize;
+        return vector_normalize;
+    } finally{
+        liberation(inputPointer);
+        liberation(outputPointer);
+    }
 }
 
 // vector_dot_product
@@ -140,12 +156,19 @@ function vector_dot_product(vectorA, vectorB){
     const pointerA = allocateMemory(vectorA.length, vectorA);
     const pointerB = allocateMemory(vectorB.length, vectorB);
     
-    const vector_dot_product = vectors.vector_dot_product(vectorA.length, pointerA, pointerB);
+    if(!pointerA || !pointerB){
+        liberation(pointerA);
+        liberation(pointerB);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(pointerA);
-    liberation(pointerB);
-
-    return vector_dot_product;
+    try{
+        const vector_dot_product = vectors.vector_dot_product(vectorA.length, pointerA, pointerB);
+        return vector_dot_product;
+    } finally{
+        liberation(pointerA);
+        liberation(pointerB);
+    }
 }
 
 // vector_cross_product
@@ -156,20 +179,28 @@ function vector_cross_product(vectorA, vectorB) {
     const pointerB = allocateMemory(vectorB.length, vectorB);
     const outputPointer = Module._malloc(vectorA.length * 8); // so they have the same length : we can use the length of one of them
 
-    vectors.vector_cross_product(pointerA, pointerB, outputPointer);
+    if(!pointerA || !pointerB){
+        liberation(pointerA);
+        liberation(pointerB);
+        throw new Error("Memory allocation failed");
+    }
 
-    const result = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vectorA.length
-        )
-    );
+    try{
+        vectors.vector_cross_product(pointerA, pointerB, outputPointer);
 
-    liberation(pointerA);
-    liberation(pointerB);
-    liberation(outputPointer);
+        const result = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vectorA.length
+            )
+        );
 
-    return result;
+        return result;
+    } finally{
+        liberation(pointerA);
+        liberation(pointerB);
+        liberation(outputPointer);
+    }
 }
 
 // vector_add
@@ -182,20 +213,29 @@ function vector_add(vectorA, vectorB){
     const inputPointerB = allocateMemory(vectorB.length, vectorB);
     const outputPointer = Module._malloc(vectorA.length * 8);
 
-    vectors.vector_add(vectorA.length, inputPointerA, inputPointerB, outputPointer);
+    if(!inputPointerA || !inputPointerB || !outputPointer){
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const vector_add = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vectorA.length
-        )
-    );
+    try{
+        vectors.vector_add(vectorA.length, inputPointerA, inputPointerB, outputPointer);
 
-    liberation(inputPointerA);
-    liberation(inputPointerB);
-    liberation(outputPointer);
-
-    return vector_add;
+        const vector_add = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vectorA.length
+            )
+        );
+    
+        return vector_add;
+    } finally{
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+        liberation(outputPointer);
+    }
 }
 
 // vector_subtract
@@ -206,20 +246,29 @@ function vector_subtract(vectorA, vectorB){
     const inputPointerB = allocateMemory(vectorA.length, vectorB);
     const outputPointer = Module._malloc(vectorA.length * 8);
 
-    vectors.vector_subtract(vectorA.length, inputPointerA, inputPointerB, outputPointer);
+    if(!inputPointerA || !inputPointerB || !outputPointer){
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const vector_subtract = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vectorA.length
-        )
-    );
+    try{
+        vectors.vector_subtract(vectorA.length, inputPointerA, inputPointerB, outputPointer);
 
-    liberation(inputPointerA);
-    liberation(inputPointerB);
-    liberation(outputPointer);
+        const vector_subtract = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vectorA.length
+            )
+        );
 
-    return vector_subtract
+        return vector_subtract
+    } finally{
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+        liberation(outputPointer);
+    }    
 }
 
 // vector_scalar_multiply
@@ -229,41 +278,57 @@ function vector_scalar_multiply(scalar, vector){
     const inputPointer = allocateMemory(vector.length, vector);
     const outputPointer = Module._malloc(vector.length * 8);
 
-    vectors.vector_scalar_multiply(vector.length, scalar, inputPointer, outputPointer);
+    if(!inputPointer || !outputPointer){
+        liberation(inputPointer);
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const vector_scalar_multiply = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vector.length
-        )
-    );
+    try{
+        vectors.vector_scalar_multiply(vector.length, scalar, inputPointer, outputPointer);
 
-    liberation(inputPointer);
-    liberation(outputPointer);
+        const vector_scalar_multiply = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vector.length
+            )
+        );
     
-    return vector_scalar_multiply;
+        return vector_scalar_multiply;
+    } finally{
+        liberation(inputPointer);
+        liberation(outputPointer);
+    }
 }
 
 // vector_scalar_divide
 function vector_scalar_divide(scalar, vector){
     if(!Array.isArray(vector) || vector.length === 0) return NaN;
 
-    const inputPointer = allocateMemory(vector.length, vector);
+    const inputPointer  = allocateMemory(vector.length, vector);
     const outputPointer = Module._malloc(vector.length * 8);
 
-    vectors.vector_scalar_divide(vector.length, scalar, inputPointer, outputPointer);
+    if(!inputPointer || !outputPointer){
+        liberation(inputPointer);
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const vector_scalar_divide = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vector.length
-        )
-    ); 
+    try{
+        vectors.vector_scalar_divide(vector.length, scalar, inputPointer, outputPointer);
 
-    liberation(inputPointer);
-    liberation(outputPointer);
-
-    return vector_scalar_divide;
+        const vector_scalar_divide = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vector.length
+            )
+        ); 
+    
+        return vector_scalar_divide;
+    } finally{
+        liberation(inputPointer);
+        liberation(outputPointer);
+    }    
 }
 
 // vector_distance
@@ -273,12 +338,19 @@ function vector_distance(vectorA, vectorB){
     const inputPointerA = allocateMemory(vectorA.length, vectorA); 
     const inputPointerB = allocateMemory(vectorB.length, vectorB);
 
-    const vector_distance = vectors.vector_distance(vectorA.length, inputPointerA, inputPointerB);
+    if(!inputPointerA || !inputPointerB){
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(inputPointerA);
-    liberation(inputPointerB);
-
-    return vector_distance;
+    try{
+        const vector_distance = vectors.vector_distance(vectorA.length, inputPointerA, inputPointerB);
+        return vector_distance;
+    } finally{
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+    }
 }
 
 // vector_angle
@@ -288,12 +360,19 @@ function vector_angle(vectorA, vectorB){
     const inputPointerA = allocateMemory(vectorA.length, vectorA);
     const inputPointerB = allocateMemory(vectorB.length, vectorB);
 
-    const vector_angle = vectors.vector_angle(vectorA.length, inputPointerA, inputPointerB);
+    if(!inputPointerA || !inputPointerB){
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(inputPointerA);
-    liberation(inputPointerB);
-
-    return vector_angle;
+    try{
+        const vector_angle = vectors.vector_angle(vectorA.length, inputPointerA, inputPointerB);
+        return vector_angle;
+    } finally{
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+    }
 }
 
 // vector_cosine_similarity
@@ -303,12 +382,19 @@ function vector_cosine_similarity(vectorA, vectorB){
     const inputPointerA = allocateMemory(vectorA.length, vectorA);
     const inputPointerB = allocateMemory(vectorB.length, vectorB);
 
-    const vector_cosine_similarity = vectors.vector_cosine_similarity(vectorA.length, inputPointerA, inputPointerB);
+    if(!inputPointerA || !inputPointerB){
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(inputPointerA);
-    liberation(inputPointerB);
-
-    return vector_cosine_similarity;
+    try{
+        const vector_cosine_similarity = vectors.vector_cosine_similarity(vectorA.length, inputPointerA, inputPointerB);
+        return vector_cosine_similarity;
+    } finally{
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+    }
 }
 
 // vector_projection
@@ -319,20 +405,29 @@ function vector_projection(vectorA, vectorB){
     const inputPointerB = allocateMemory(vectorB.length, vectorB);
     const outputPointer = Module._malloc(vectorA.length * 8);
 
-    vectors.vector_projection(vectorA.length, inputPointerA, inputPointerB, outputPointer);
+    if(!inputPointerA || !inputPointerB || !outputPointer){
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const vector_projection = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vectorA.length
-        )
-    );
+    try{
+        vectors.vector_projection(vectorA.length, inputPointerA, inputPointerB, outputPointer);
 
-    liberation(inputPointerA);
-    liberation(inputPointerB);
-    liberation(outputPointer);
+        const vector_projection = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vectorA.length
+            )
+        );
 
-    return vector_projection;
+        return vector_projection;
+    } finally{
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+        liberation(outputPointer);
+    }
 }
 
 // vector_rejection
@@ -343,20 +438,29 @@ function vector_rejection(vectorA, vectorB){
     const inputPointerB = allocateMemory(vectorB.length, vectorB);
     const outputPointer = Module._malloc(vectorA.length * 8);
 
-    vectors.vector_rejection(vectorA.length, inputPointerA, inputPointerB, outputPointer);
+    if(!inputPointerA || !inputPointerB || !outputPointer){
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const vector_rejection = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vectorA.length
-        )
-    );
+    try{
+        vectors.vector_rejection(vectorA.length, inputPointerA, inputPointerB, outputPointer);
 
-    liberation(inputPointerA);
-    liberation(inputPointerB);
-    liberation(outputPointer);
+        const vector_rejection = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vectorA.length
+            )
+        );
 
-    return vector_rejection;
+        return vector_rejection;    
+    } finally{
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+        liberation(outputPointer);
+    }    
 }
 
 // vector_sum
@@ -365,11 +469,17 @@ function vector_sum(vector){
 
     const inputPointer = allocateMemory(vector.length, vector);
 
-    const vector_sum = vectors.vector_sum(vector.length, inputPointer);
+    if(!inputPointer){
+        liberation(inputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(inputPointer);
-
-    return vector_sum;
+    try{
+        const vector_sum = vectors.vector_sum(vector.length, inputPointer);
+        return vector_sum;
+    } finally{
+        liberation(inputPointer);
+    }    
 }
 
 // vector_mean
@@ -378,11 +488,17 @@ function vector_mean(vector){
 
     const inputPointer = allocateMemory(vector.length, vector);
 
-    const vector_mean = vectors.vector_mean(vector.length, inputPointer);
+    if(!inputPointer){
+        liberation(inputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(inputPointer);
-
-    return vector_mean;
+    try{
+        const vector_mean = vectors.vector_mean(vector.length, inputPointer);
+        return vector_mean;
+    } finally{
+        liberation(inputPointer);
+    }
 }
 
 // vector_max
@@ -391,11 +507,17 @@ function vector_max(vector){
 
     const inputPointer = allocateMemory(vector.length, vector);
 
-    const vector_max = vectors.vector_max(vector.length, inputPointer);
+    if(!inputPointer){
+        liberation(inputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(inputPointer);
-
-    return vector_max;
+    try{
+        const vector_max = vectors.vector_max(vector.length, inputPointer);
+        return vector_max;
+    } finally{
+        liberation(inputPointer);
+    }
 }
 
 // vector_min
@@ -404,11 +526,17 @@ function vector_min(vector){
 
     const inputPointer = allocateMemory(vector.length, vector);
 
-    const vector_min = vectors.vector_min(vector.length, inputPointer);
+    if(!inputPointer){
+        liberation(inputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(inputPointer);
-
-    return vector_min;
+    try{
+        const vector_min = vectors.vector_min(vector.length, inputPointer);
+        return vector_min;
+    } finally{
+        liberation(inputPointer);
+    }
 }
 
 // double vector_l1_norm(int size, double *vector); 
@@ -419,11 +547,17 @@ function vector_l1_norm(vector){
 
     const inputPointer = allocateMemory(vector.length, vector);
 
-    const vector_l1_norm = vectors.vector_l1_norm(vector.length, inputPointer);
+    if(!inputPointer){
+        liberation(inputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(inputPointer);
-
-    return vector_l1_norm;
+    try{
+        const vector_l1_norm = vectors.vector_l1_norm(vector.length, inputPointer);
+        return vector_l1_norm;
+    } finally{
+        liberation(inputPointer);
+    }
 }
 
 // double vector_infinity_norm(int size, double *vector);
@@ -432,11 +566,17 @@ function vector_infinity_norm(vector){
 
     const inputPointer = allocateMemory(vector.length, vector);
 
-    const vector_infinity_norm = vectors.vector_infinity_norm(vector.length, inputPointer);
+    if(!inputPointer){
+        liberation(inputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(inputPointer);
-
-    return vector_infinity_norm;
+    try{
+        const vector_infinity_norm = vectors.vector_infinity_norm(vector.length, inputPointer);
+        return vector_infinity_norm;
+    } finally{
+        liberation(inputPointer);
+    }
 }
 
 // // cheks
@@ -446,11 +586,17 @@ function vector_is_zero(vector){
 
     const inputPointer = allocateMemory(vector.length, vector);
 
-    const vector_is_zero = vectors.vector_is_zero(vector.length, inputPointer);
+    if(!inputPointer){
+        liberation(inputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(inputPointer);
-
-    return vector_is_zero;
+    try{
+        const vector_is_zero = vectors.vector_is_zero(vector.length, inputPointer);
+        return vector_is_zero;
+    } finally{
+        liberation(inputPointer);
+    }
 }
 
 // vector_is_unit
@@ -459,11 +605,17 @@ function vector_is_unit(vector){
 
     const inputPointer = allocateMemory(vector.length, vector);
 
-    const vector_is_unit = vectors.vector_is_unit(vector.length, inputPointer);
+    if(!inputPointer){
+        liberation(inputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(inputPointer);
-
-    return vector_is_unit;
+    try{
+        const vector_is_unit = vectors.vector_is_unit(vector.length, inputPointer);
+        return vector_is_unit;
+    } finally{
+        liberation(inputPointer);
+    }
 }
 
 // int vector_is_orthogonal(int size, double *vectorA, double *vectorB);
@@ -474,12 +626,19 @@ function vector_is_orthogonal(vectorA, vectorB){
     const inputPointerA = allocateMemory(vectorA.length, vectorA);
     const inputPointerB = allocateMemory(vectorB.length, vectorB); 
 
-    const vector_is_orthogonal = vectors.vector_is_orthogonal(vectorA.length, inputPointerA, inputPointerB);
+    if(!inputPointerA || !inputPointerB){
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(inputPointerA);
-    liberation(inputPointerB);
-
-    return vector_is_orthogonal;
+    try{
+        const vector_is_orthogonal = vectors.vector_is_orthogonal(vectorA.length, inputPointerA, inputPointerB);
+        return vector_is_orthogonal;
+    } finally{
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+    }
 }
 
 // int vector_is_parallel(int size, double *vectorA, double *vectorB);
@@ -490,12 +649,19 @@ function vector_is_parallel(vectorA, vectorB){
     const inputPointerA = allocateMemory(vectorA.length, vectorA);
     const inputPointerB = allocateMemory(vectorB.length, vectorB);
 
-    const vector_is_parallel = vectors.vector_is_parallel(vectorA.length, inputPointerA, inputPointerB);
+    if(!inputPointerA ||!inputPointerB){
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(inputPointerA);
-    liberation(inputPointerB);
-
-    return vector_is_parallel;
+    try{
+        const vector_is_parallel = vectors.vector_is_parallel(vectorA.length, inputPointerA, inputPointerB);
+        return vector_is_parallel;
+    } finally{
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+    }
 }
 
 // vector_variance
@@ -504,11 +670,17 @@ function vector_variance(vector, option){
 
     const inputPointer = allocateMemory(vector.length, vector);
     
-    const vector_variance = vectors.vector_variance(vector.length, inputPointer, option);
+    if(!inputPointer){
+        liberation(inputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(inputPointer);
-
-    return vector_variance;
+    try{
+        const vector_variance = vectors.vector_variance(vector.length, inputPointer, option);
+        return vector_variance;
+    } finally{
+        liberation(inputPointer);
+    }
 }
 
 // vector_standard_deviation
@@ -517,11 +689,17 @@ function vector_standard_deviation(vector, option){
 
     const inputPointer = allocateMemory(vector.length, vector);
 
-    const vector_standard_deviation = vectors.vector_standard_deviation(vector.length, inputPointer, option);
+    if(!inputPointer){
+        liberation(inputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    liberation(inputPointer);
-
-    return vector_standard_deviation;
+    try{
+        const vector_standard_deviation = vectors.vector_standard_deviation(vector.length, inputPointer, option);
+        return vector_standard_deviation;
+    } finally{
+        liberation(inputPointer);
+    }
 }
 
 // Transformations
@@ -533,19 +711,28 @@ function vector_reverse(vector){
     const inputPointer = allocateMemory(vector.length, vector);
     const outputPointer = Module._malloc(vector.length * 8);
 
-    vectors.vector_reverse(vector.length, inputPointer, outputPointer);
+    if(!inputPointer || !outputPointer){
+        liberation(inputPointer);
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const vector_reverse = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vector.length
-        )
-    );
+    try{
+        vectors.vector_reverse(vector.length, inputPointer, outputPointer);
 
-    liberation(inputPointer);
-    liberation(outputPointer);
+        const vector_reverse = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vector.length
+            )
+        );
 
-    return vector_reverse;
+        return vector_reverse;
+    } finally{
+        liberation(inputPointer);
+        liberation(outputPointer);
+    }
+    
 }
 
 // vector_sort_ascending
@@ -555,19 +742,27 @@ function vector_sort_ascending(vector){
     const inputPointer = allocateMemory(vector.length, vector);
     const outputPointer = Module._malloc(vector.length * 8);
 
-    vectors.vector_sort_ascending(vector.length, inputPointer, outputPointer);
+    if(!inputPointer || !outputPointer){
+        liberation(inputPointer); 
+        liberation(outputPointer); 
+        throw new Error("Memory allocation failed");
+    }
 
-    const vector_sort_ascending = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vector.length
-        )
-    );
+    try{
+        vectors.vector_sort_ascending(vector.length, inputPointer, outputPointer);
 
-    liberation(inputPointer); 
-    liberation(outputPointer); 
+        const vector_sort_ascending = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vector.length
+            )
+        );
 
-    return vector_sort_ascending;
+        return vector_sort_ascending;
+    } finally{
+        liberation(inputPointer); 
+        liberation(outputPointer); 
+    }
 }
 
 // vector_sort_descending
@@ -577,19 +772,27 @@ function vector_sort_descending(vector){
     const inputPointer = allocateMemory(vector.length, vector);
     const outputPointer = Module._malloc(vector.length * 8);
 
-    vectors.vector_sort_descending(vector.length, inputPointer, outputPointer);
+    if(!inputPointer || !outputPointer){
+        liberation(inputPointer);
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const vector_sort_descending = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vector.length
-        )
-    );
+    try{
+        vectors.vector_sort_descending(vector.length, inputPointer, outputPointer);
 
-    liberation(inputPointer);
-    liberation(outputPointer);
-
-    return vector_sort_descending;
+        const vector_sort_descending = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vector.length
+            )
+        );
+    
+        return vector_sort_descending;
+    } finally{
+        liberation(inputPointer);
+        liberation(outputPointer);
+    }    
 }
 
 // Products
@@ -602,20 +805,29 @@ function vector_hadamard_product(vectorA, vectorB){
     const inputPointerB = allocateMemory(vectorB.length, vectorB);
     const outputPointer = Module._malloc(vectorA.length * 8);
 
-    vectors.vector_hadamard_product(vectorA.length, inputPointerA, inputPointerB, outputPointer);
+    if(!inputPointerA || !inputPointerB || !outputPointer){
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const vector_hadamard_product = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vectorA.length
-        )
-    );
+    try{
+        vectors.vector_hadamard_product(vectorA.length, inputPointerA, inputPointerB, outputPointer);
 
-    liberation(inputPointerA);
-    liberation(inputPointerB);
-    liberation(outputPointer);
+        const vector_hadamard_product = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vectorA.length
+            )
+        );
 
-    return vector_hadamard_product;
+        return vector_hadamard_product;
+    } finally{
+        liberation(inputPointerA);
+        liberation(inputPointerB);
+        liberation(outputPointer);
+    }    
 }
 
 // Element-wise operations
@@ -627,19 +839,27 @@ function vector_abs(vector){
     const inputPointer = allocateMemory(vector.length, vector);
     const outputPointer = Module._malloc(vector.length * 8);
 
-    vectors.vector_abs(vector.length, inputPointer, outputPointer);
+    if(!inputPointer || !outputPointer){
+        liberation(inputPointer);
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const vector_abs = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vector.length
-        )
-    ); 
+    try{
+        vectors.vector_abs(vector.length, inputPointer, outputPointer);
 
-    liberation(inputPointer);
-    liberation(outputPointer);
-
-    return vector_abs
+        const vector_abs = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vector.length
+            )
+        ); 
+    
+        return vector_abs
+    } finally{
+        liberation(inputPointer);
+        liberation(outputPointer);
+    }
 }
 
 // void vector_negate(int size, double *vector, double *result_vectors);
@@ -650,19 +870,27 @@ function vector_negate(vector){
     const inputPointer = allocateMemory(vector.length, vector);
     const outputPointer = Module._malloc(vector.length * 8);
 
-    vectors.vector_negate(vector.length, inputPointer, outputPointer);
+    if(!inputPointer || !outputPointer){
+        liberation(inputPointer);
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const vector_negate = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vector.length
-        )
-    );
+    try{
+        vectors.vector_negate(vector.length, inputPointer, outputPointer);
 
-    liberation(inputPointer);
-    liberation(outputPointer);
-
-    return vector_negate;
+        const vector_negate = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vector.length
+            )
+        );
+    
+        return vector_negate;
+    } finally{
+        liberation(inputPointer);
+        liberation(outputPointer);
+    }
 }
 
 // void vector_power(int size, double *vector, double exponent, double *result_vectors);
@@ -673,19 +901,27 @@ function vector_power(vector, exponent){
     const inputPointer = allocateMemory(vector.length, vector);
     const outputPointer = Module._malloc(vector.length * 8); 
 
-    vectors.vector_power(vector.length, inputPointer, exponent, outputPointer);
+    if(!inputPointer || !outputPointer){
+        liberation(inputPointer);
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-    const vector_power = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vector.length
-        )
-    );
+    try{
+        vectors.vector_power(vector.length, inputPointer, exponent, outputPointer);
 
-    liberation(inputPointer);
-    liberation(outputPointer);
+        const vector_power = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vector.length
+            )
+        );
 
-    return vector_power;
+        return vector_power;
+    } finally{
+        liberation(inputPointer);
+        liberation(outputPointer);
+    }    
 }
 
 // void vector_sqrt(int size, double *vector, double *result_vectors);
@@ -696,17 +932,24 @@ function vector_sqrt(vector){
     const inputPointer = allocateMemory(vector.length, vector);
     const outputPointer = Module._malloc(vector.length * 8);
 
-    vectors.vector_sqrt(vector.length, inputPointer, outputPointer);
+    if(!inputPointer || !outputPointer){
+        liberation(inputPointer);
+        liberation(outputPointer);
+    }
 
-    const vector_sqrt = Array.from(
-        Module.HEAPF64.subarray(
-            outputPointer / 8,
-            outputPointer / 8 + vector.length
-        )
-    );
+    try{
+        vectors.vector_sqrt(vector.length, inputPointer, outputPointer);
 
-    liberation(inputPointer);
-    liberation(outputPointer);
-
-    return vector_sqrt;
+        const vector_sqrt = Array.from(
+            Module.HEAPF64.subarray(
+                outputPointer / 8,
+                outputPointer / 8 + vector.length
+            )
+        );
+    
+        return vector_sqrt;
+    } finally{
+        liberation(inputPointer);
+        liberation(outputPointer);
+    }
 }
