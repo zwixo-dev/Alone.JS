@@ -310,24 +310,27 @@ function matrix2d_multiply(rowsM1, columnsM1, rowsM2, columnsM2, matrix_1, matri
 
 function allocateMemory_2D(rows, columns, matrix) {
     const inputPointer = Module._malloc((rows * columns) * 8);
+    
+    if(!inputPointer){
+        liberation(inputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
     const flat_matrix = matrix.flat();
     Module.HEAPF64.set(flat_matrix, inputPointer / 8);
-
-    liberation(inputPointer);
 
     return inputPointer;
 }
 
 function displayMatrix(rows, columns, resultMatrix) {
-  const matrix = [];
+    const matrix = [];
 
     for (let i = 0; i < rows; i++) {
         matrix.push(
         resultMatrix.slice(i * columns, (i + 1) * columns)
-        )
+        );
     }
-    return matrix;
+      return matrix;
 }
 
 //matrix_transpose
@@ -344,8 +347,9 @@ function matrix_transpose(rows, columns, matrix_1) {
 
     try{
         matrix.matrix_transpose(rows, columns, inputPointer, outputPointer);
+
         const resultMatrix_transpose = Array.from(Module.HEAPF64.subarray(outputPointer / 8, (outputPointer / 8) + (rows * columns)));
-    
+        
         return displayMatrix(columns, rows, resultMatrix_transpose);
     } finally{
         liberation(inputPointer);
@@ -369,7 +373,7 @@ function matrix2d_scalar_operation(rows, columns, operation, value, matrix_1) {
     try{
         matrix.matrix2d_scalar_operation(rows, columns, operation, value, inputPointer, outputPointer);
         const resultMatrix2d_scalar_operation = Array.from(Module.HEAPF64.subarray(outputPointer / 8, (outputPointer / 8) + (rows * columns)));
-    
+
         return displayMatrix(rows, columns, resultMatrix2d_scalar_operation);
     } finally{
         liberation(inputPointer);
@@ -380,17 +384,16 @@ function matrix2d_scalar_operation(rows, columns, operation, value, matrix_1) {
 //  matrix_determinant
 function matrix_determinant(rows, columns, matrix_1) {
     const inputPointer = allocateMemory_2D(rows, columns, matrix_1);
-    
+
     if(!inputPointer){
         liberation(inputPointer);
         throw new Error("Memory allocation failed");
-    } 
+    }
 
     try{
         const resultMatrix_determinant = matrix.matrix_determinant(rows, columns, inputPointer);
-        
         return resultMatrix_determinant;
-    } finally{
+    }finally{
         liberation(inputPointer);
     }
 }
@@ -400,7 +403,7 @@ function matrix_cofactor(rows, columns, matrix_1){
     if (rows !== columns) {
         throw new Error("Cofactor matrix requires a square matrix.");
     }
-    
+
     const inputPointer = allocateMemory_2D(rows, columns, matrix_1);
     const outputPointer = Module._malloc((rows * columns) * 8);
 
@@ -413,7 +416,7 @@ function matrix_cofactor(rows, columns, matrix_1){
     try{
         matrix.matrix_cofactor(rows, columns, inputPointer, outputPointer);
         const resultMatrix_cofactor = Array.from(Module.HEAPF64.subarray(outputPointer / 8, (outputPointer / 8) + (rows * columns)));
-        
+ 
         return displayMatrix(rows, columns, resultMatrix_cofactor);
     } finally{
         liberation(inputPointer);
@@ -423,105 +426,166 @@ function matrix_cofactor(rows, columns, matrix_1){
 
 //matrix_inverse
 function matrix_inverse(rows, columns, matrix_1){
+    const inputPointer = allocateMemory_2D(rows, columns, matrix_1);
+    const outputPointer = Module._malloc((rows * columns) * 8);
 
-  const inputPointer = allocateMemory_2D(rows, columns, matrix_1);
-  const outputPointer = Module._malloc((rows * columns) * 8);
+    if(!inputPointer || !outputPointer){
+        liberation(inputPointer);
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-  matrix.matrix_inverse(rows, columns, inputPointer, outputPointer);
-  const resultMatrix_inverse = Array.from(Module.HEAPF64.subarray(outputPointer / 8, (outputPointer / 8) + (rows * columns)));
-
-  liberation(inputPointer);
-  liberation(outputPointer);
-  return displayMatrix(rows, columns, resultMatrix_inverse);
+    try{
+        matrix.matrix_inverse(rows, columns, inputPointer, outputPointer);
+        const resultMatrix_inverse = Array.from(Module.HEAPF64.subarray(outputPointer / 8, (outputPointer / 8) + (rows * columns)));
+        return displayMatrix(rows, columns, resultMatrix_inverse);
+    } finally{
+        liberation(inputPointer);
+        liberation(outputPointer);
+    }
 }
 
 // double matrix_trace
 function matrix_trace(rows, columns, matrix_1){
+    const inputPointer = allocateMemory_2D(rows, columns, matrix_1);
 
-  const inputPointer = allocateMemory_2D(rows, columns, matrix_1);
-  const resultMatrix_trace = matrix.matrix_trace(rows, columns, inputPointer);
+    if(!inputPointer){
+        liberation(inputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-  liberation(inputPointer);
-  return resultMatrix_trace;
+    try{
+        const resultMatrix_trace = matrix.matrix_trace(rows, columns, inputPointer);
+        return resultMatrix_trace;
+    } finally{
+        liberation(inputPointer);
+    }
 }
 
 //matrix_identity
 function matrix_identity(rows, columns){
+    const outputPointer = Module._malloc((rows * columns) * 8);
 
-  const outputPointer = Module._malloc((rows * columns) * 8);
+    if(!outputPointer){
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-  matrix.matrix_identity(rows, columns, outputPointer);
+    try{
+        matrix.matrix_identity(rows, columns, outputPointer);
 
-  const resultMatrix_identity = Array.from(Module.HEAPF64.subarray(outputPointer / 8, (outputPointer / 8) + (rows * columns)));
+        const resultMatrix_identity = Array.from(Module.HEAPF64.subarray(outputPointer / 8, (outputPointer / 8) + (rows * columns)));
 
-  liberation(outputPointer);
-
-  return displayMatrix(rows, columns, resultMatrix_identity);
+        return displayMatrix(rows, columns, resultMatrix_identity);
+    } finally{
+        liberation(outputPointer);
+    }
 }
 
 // matrixHadamard_product
 function matrixHadamard_product(rows, columns, matrix_1, matrix_2){
+    const inputPointer_matrix1 = allocateMemory_2D(rows, columns, matrix_1);
+    const inputPointer_matrix2 = allocateMemory_2D(rows, columns, matrix_2);
+    const outputPointer = Module._malloc((rows * columns) * 8);
 
-  const inputPointer_matrix1 = allocateMemory_2D(rows, columns, matrix_1);
-  const inputPointer_matrix2 = allocateMemory_2D(rows, columns, matrix_2);
+    if(!inputPointer_matrix1 || !inputPointer_matrix2 || !outputPointer){
+        liberation(inputPointer_matrix1);
+        liberation(inputPointer_matrix2);
+        liberation(outputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-  const outputPointer = Module._malloc((rows * columns) * 8);
+    try{
+        matrix.matrixHadamard_product(rows, columns, inputPointer_matrix1, inputPointer_matrix2, outputPointer);
+        
+        const resultMatrixHadamard_product = Array.from(Module.HEAPF64.subarray(outputPointer / 8, (outputPointer / 8) + (rows * columns)));
 
-  matrix.matrixHadamard_product(rows, columns, inputPointer_matrix1, inputPointer_matrix2, outputPointer);
-  const resultMatrixHadamard_product = Array.from(Module.HEAPF64.subarray(outputPointer / 8, (outputPointer / 8) + (rows * columns)));
-
-  liberation(inputPointer_matrix1);
-  liberation(inputPointer_matrix2);
-  liberation(outputPointer);
-  return displayMatrix(rows, columns, resultMatrixHadamard_product);
+        return displayMatrix(rows, columns, resultMatrixHadamard_product);
+    } finally{
+        liberation(inputPointer_matrix1);
+        liberation(inputPointer_matrix2);
+        liberation(outputPointer);
+    }
 }
 
 // matrix_is_singular
 function matrix_is_singular(rows, columns, matrix_1){
+    const inputPointer = allocateMemory_2D(rows, columns, matrix_1);
+    
+    if(!inputPointer){
+        liberation(inputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-  const inputPointer = allocateMemory_2D(rows, columns, matrix_1);
-  const resultMatrix_is_singular = matrix.matrix_is_singular(rows, columns, inputPointer);
-  
-  liberation(inputPointer);
-  return resultMatrix_is_singular;
+    try{
+        const resultMatrix_is_singular = matrix.matrix_is_singular(rows, columns, inputPointer);
+    
+        return resultMatrix_is_singular;
+    } finally{
+        liberation(inputPointer);
+    }
 }
 
 // matrix_is_invertible
 function matrix_is_invertible(rows, columns, matrix_1){
+    const inputPointer = allocateMemory_2D(rows, columns, matrix_1);
 
-  const inputPointer = allocateMemory_2D(rows, columns, matrix_1);
-  const resultMatrix_is_invertible = matrix.matrix_is_invertible(rows, columns, inputPointer);
+    if(!inputPointer){
+        liberation(inputPointer);
+        throw new Error("Memory allocation failed");
+    }
 
-  liberation(inputPointer);
-  return resultMatrix_is_invertible;
+    try{
+        const resultMatrix_is_invertible = matrix.matrix_is_invertible(rows, columns, inputPointer);
+        return resultMatrix_is_invertible;
+    } finally{
+        liberation(inputPointer);
+    }
 }
 
 // int matrix_rank(int rows, int columns, double *matrix);
 function matrix_rank(rows, columns, matrix_1){
 
-  const inputPointer = allocateMemory_2D(rows, columns, matrix_1);
-  const resultMatrix_rank = matrix.matrix_rank(rows, columns, inputPointer);
+    const inputPointer = allocateMemory_2D(rows, columns, matrix_1);
 
-  liberation(inputPointer);
-  return resultMatrix_rank;
+    if(!inputPointer){
+        liberation(inputPointer);
+        throw new Error("Memory allocation failed");
+    }
+
+    try{
+        const resultMatrix_rank = matrix.matrix_rank(rows, columns, inputPointer);
+        return resultMatrix_rank;
+    } finally{
+        liberation(inputPointer);
+    }
 }
 
 // matrix_lu_decomposition
 function matrix_lu_decomposition(rows, columns, matrix_1){
+    const inputPointer = allocateMemory_2D(rows, columns, matrix_1);
+    const outputMatrix_L = Module._malloc((rows * columns) * 8);
+    const outputMatrix_U = Module._malloc((rows * columns) * 8);
 
-  const inputPointer = allocateMemory_2D(rows, columns, matrix_1);
-  const outputMatrix_L = Module._malloc((rows * columns) * 8);
-  const outputMatrix_U = Module._malloc((rows * columns) * 8);
+    if(!inputPointer || !outputMatrix_L || !outputMatrix_U){
+        liberation(inputPointer);
+        liberation(outputMatrix_L);
+        liberation(outputMatrix_U);
+        throw new Error("Memory allocation failed");
+    }
 
-  matrix.matrix_lu_decomposition(rows, columns, inputPointer, outputMatrix_L, outputMatrix_U);
-  const resultMatrix_L  = Array.from(Module.HEAPF64.subarray(outputMatrix_L / 8, (outputMatrix_L / 8) + (rows * columns)));
-  const resultMatrix_U  = Array.from(Module.HEAPF64.subarray(outputMatrix_U / 8, (outputMatrix_U / 8) + (rows * columns)));
+    try{
+        matrix.matrix_lu_decomposition(rows, columns, inputPointer, outputMatrix_L, outputMatrix_U);
+        const resultMatrix_L  = Array.from(Module.HEAPF64.subarray(outputMatrix_L / 8, (outputMatrix_L / 8) + (rows * columns)));
+        const resultMatrix_U  = Array.from(Module.HEAPF64.subarray(outputMatrix_U / 8, (outputMatrix_U / 8) + (rows * columns)));
 
-  liberation(inputPointer);
-  liberation(outputMatrix_L);
-  liberation(outputMatrix_U);
-  return {
-    L: displayMatrix(rows, columns, resultMatrix_L),
-    U: displayMatrix(rows, columns, resultMatrix_U)
-  };
+        return {
+            L: displayMatrix(rows, columns, resultMatrix_L),
+            U: displayMatrix(rows, columns, resultMatrix_U)
+        };
+    } finally{
+        liberation(inputPointer);
+        liberation(outputMatrix_L);
+        liberation(outputMatrix_U);
+    }
 }
